@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Catalog</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 40px;
+        }
+
+        input {
+            margin: 5px;
+            padding: 8px;
+        }
+
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .movie {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Movie Collection</h1>
+
+    <form id="movieForm">
+        <input type="text" id="title" placeholder="Title" required>
+        <input type="text" id="director" placeholder="Director" required>
+        <input type="text" id="genre" placeholder="Genre">
+        <input type="number" id="releaseYear" placeholder="Release Year">
+        <input type="number" id="rating" placeholder="Rating">
+        <input type="number" id="duration" placeholder="Duration">
+        <button type="submit">Add Movie</button>
+    </form>
+    <hr>
+    <div id="movieList"></div>
+
+
+    <script>
+        const API = "/api/movies";
+
+
+        async function fetchMovies() {
+            const res = await fetch(API);
+            const movies = await res.json();
+
+            const movieList = document.getElementById("movieList");
+            movieList.innerHTML = "";
+
+            movies.forEach(movie => {
+                movieList.innerHTML += `
+                    <div class="movie">
+                        <h3>${movie.title}</h3>
+                        <p>Director: ${movie.director}</p>
+                        <p>Genre: ${movie.genre}</p>
+                        <p>Year: ${movie.releaseYear}</p>
+                        <p>Rating: ${movie.rating}</p>
+                        <p>Duration: ${movie.duration} mins</p>
+
+                        <button onclick="deleteMovie('${movie._id}')">
+                            Delete
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        document.getElementById("movieForm")
+            .addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const movie = {
+                    title: document.getElementById("title").value,
+                    director: document.getElementById("director").value,
+                    genre: document.getElementById("genre").value,
+                    releaseYear: document.getElementById("releaseYear").value,
+                    rating: document.getElementById("rating").value,
+                    duration: document.getElementById("duration").value
+                };
+
+                await fetch(API, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(movie)
+                });
+
+                document.getElementById("movieForm").reset();
+
+                fetchMovies();
+            });
+
+        async function deleteMovie(id) {
+            await fetch(`${API}/${id}`, {
+                method: "DELETE"
+            });
+
+            fetchMovies();
+        }
+
+
+        fetchMovies();
+    </script>
+</body>
+
+</html>
